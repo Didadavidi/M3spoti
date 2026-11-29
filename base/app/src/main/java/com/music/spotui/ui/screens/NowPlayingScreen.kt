@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -165,6 +166,16 @@ fun PlayerScreen(navController: NavController) {
     // Pulled down, the player follows the finger as a card and closes past a threshold or on a flick.
     val pullEnabled = !showLyrics && !mv.fullscreen.value
     val reveal = com.music.spotui.ui.navigation.LocalPlayerReveal.current
+    // What the cover and the play button look like as they fly to the mini player (and back).
+    androidx.compose.runtime.SideEffect {
+        PlayerSheet.coverUrl = cover
+        PlayerSheet.coverShown = !showLyrics && !mv.fullscreen.value
+        PlayerSheet.playing = playing
+        PlayerSheet.playerSurface = album.surface
+        PlayerSheet.playerPrimary = album.primary
+        PlayerSheet.playerOnPrimary = album.onPrimary
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { PlayerSheet.coverShown = false } }
 
     MaterialTheme(colorScheme = album, typography = MaterialTheme.typography) {
     Box(
@@ -235,6 +246,9 @@ fun PlayerScreen(navController: NavController) {
                         .align(Alignment.Center)
                         .offset(x = (-24).dp, y = (-6).dp)
                         .size(w, h)
+                        // Where the cover flies to the mini player from (before the tilt), hidden while its copy flies.
+                        .onGloballyPositioned { PlayerSheet.cover = it }
+                        .graphicsLayer { alpha = if (PlayerSheet.moving && PlayerSheet.coverShown) 0f else 1f }
                         .rotate(-14f)
                         .border(7.dp, album.surface, DotShapes.Pill)
                         .padding(3.dp),
@@ -257,7 +271,9 @@ fun PlayerScreen(navController: NavController) {
                     // The ring that cuts the button out of the cover, in the button's own shape.
                     ring = 7.dp,
                     ringColor = album.surface,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 34.dp, bottom = 14.dp),
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 34.dp, bottom = 14.dp)
+                        .onGloballyPositioned { PlayerSheet.play = it }
+                        .graphicsLayer { alpha = if (PlayerSheet.moving && PlayerSheet.coverShown) 0f else 1f },
                 )
             }
 
@@ -459,6 +475,8 @@ private fun RadioNowPlaying(station: com.music.spotui.radio.RadioStation, playin
         val next = if (at < 0) 0 else Math.floorMod(at + by, ring.size)
         com.music.spotui.radio.RadioPlayer.play(ring[next])
     }
+    // The card it shrinks into the mini player as takes the station's colour (no cover flies).
+    androidx.compose.runtime.SideEffect { PlayerSheet.playerSurface = album.surface; PlayerSheet.coverShown = false }
     MaterialTheme(colorScheme = album, typography = MaterialTheme.typography) {
         Box(
             Modifier.fillMaxSize().background(album.surface)
