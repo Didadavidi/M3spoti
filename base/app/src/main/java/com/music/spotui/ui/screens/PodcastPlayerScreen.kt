@@ -190,6 +190,8 @@ fun PodcastPlayerScreen(navController: NavController) {
 
     // Pulled down anywhere, the player closes, as the music player does from the top of its list.
     val pullToClose = com.music.spotui.ui.components.rememberPullToDismiss { com.music.spotui.ui.navigation.PlayerSheet.close() }
+    // The card it shrinks into the mini player as (no cover flies from this player).
+    androidx.compose.runtime.SideEffect { com.music.spotui.ui.navigation.PlayerSheet.playerSurface = AppBackground; com.music.spotui.ui.navigation.PlayerSheet.coverShown = false }
     Box(
         Modifier
             .fillMaxSize()

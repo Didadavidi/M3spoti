@@ -1,5 +1,6 @@
 package com.music.spotui
 
+import com.music.spotui.ui.navigation.behindPlayer
 import com.music.spotui.ui.theme.tone
 import com.music.spotui.ui.theme.AppText
 
@@ -121,7 +122,8 @@ fun App() {
     // Immersive tab bar on the left edge (ImmersiveBottomChrome); phones keep the bottom bars.
     val large = com.music.spotui.ui.components.windowSize().large
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-      androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+      // Behind the player: a little smaller and dimmed while it is open (see PlayerSheet).
+      androidx.compose.foundation.layout.Row(Modifier.fillMaxSize().then(Modifier.behindPlayer(!immersive))) {
         // Before the Scaffold, in a group of its own: the nav host keeps its place when the
         // window grows or shrinks past the threshold (back stack and pages kept).
         if (large && !immersive) com.music.spotui.ui.navigation.MainNavigationRail(navController)

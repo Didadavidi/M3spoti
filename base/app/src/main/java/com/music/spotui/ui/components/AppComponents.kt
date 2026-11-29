@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.graphics.graphicsLayer
+import com.music.spotui.ui.navigation.pullUpToOpenPlayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -271,11 +272,26 @@ fun MiniPlayer() {
     val deep = scheme.deep()
     val onDeep = scheme.onDeep()
     val remote = SongPlayer.activeDevice.value
+    // The colours the player's card, cover and play button turn into as they land here.
+    androidx.compose.runtime.SideEffect {
+        com.music.spotui.ui.navigation.PlayerSheet.miniDeep = deep
+        com.music.spotui.ui.navigation.PlayerSheet.miniSoft = scheme.soft
+        com.music.spotui.ui.navigation.PlayerSheet.miniOnSoft = scheme.onSoft
+        com.music.spotui.ui.navigation.PlayerSheet.miniOnDeep = onDeep
+        com.music.spotui.ui.navigation.PlayerSheet.miniTitle = songTitle
+        com.music.spotui.ui.navigation.PlayerSheet.miniArtist = songSinger
+    }
     Column(
-        modifier = Modifier.pressable(0.97f) { com.music.spotui.ui.navigation.PlayerSheet.show() }
-            // Where the full player rises from and sinks back to.
+        modifier = Modifier
+            // Under the player on its way: this comes in where the player lands on it.
+            .graphicsLayer { alpha = com.music.spotui.ui.navigation.PlayerSheet.miniAlpha() }
+            .pressable(0.97f) { com.music.spotui.ui.navigation.PlayerSheet.show() }
+            // Pulled up, the player opens under the finger.
+            .pullUpToOpenPlayer()
             .onGloballyPositioned { com.music.spotui.ui.navigation.PlayerSheet.miniTop = it.boundsInWindow().top }
             .padding(horizontal = 10.dp)
+            // The card the player shrinks into.
+            .onGloballyPositioned { com.music.spotui.ui.navigation.PlayerSheet.miniCard = it }
             .clip(RoundedCornerShape(28.dp))
             .background(deep)
             .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 8.dp)
@@ -303,12 +319,17 @@ fun MiniPlayer() {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     com.music.spotui.ui.dots.HalftoneCover(
                         url = m.cover,
-                        modifier = Modifier.size(56.dp),
+                        // The current song's cover is where the player's cover lands.
+                        modifier = Modifier.size(56.dp).then(
+                            if (page == 1) Modifier.onGloballyPositioned { com.music.spotui.ui.navigation.PlayerSheet.miniCover = it } else Modifier,
+                        ),
                         shape = androidx.compose.foundation.shape.CircleShape,
                         cells = 16f,
                         placeholder = onDeep.copy(alpha = 0.15f),
                     )
                     Column(modifier = Modifier.padding(start = 12.dp, end = 8.dp)
+                        // Where the card on its way draws these words.
+                        .then(if (page == 1) Modifier.onGloballyPositioned { com.music.spotui.ui.navigation.PlayerSheet.miniText = it } else Modifier)
                         .graphicsLayer { alpha = if (page == 1) blend?.wordsAlpha() ?: 1f else 1f }) {
                         Text(
                             text = if (adPlaying) stringResource(R.string.ad_playing) else m.title,
@@ -377,6 +398,8 @@ fun MiniPlayer() {
                 },
                 container = scheme.soft,
                 content = scheme.onSoft,
+                // Where the player's play button lands.
+                modifier = Modifier.onGloballyPositioned { com.music.spotui.ui.navigation.PlayerSheet.miniPlay = it },
                 width = 56.dp,
                 playingRadius = 18.dp,
                 pausedRadius = 28.dp,
@@ -387,7 +410,8 @@ fun MiniPlayer() {
                 imageVector = com.music.spotui.ui.dots.DesignIcons.Next,
                 contentDescription = stringResource(R.string.widget_next),
                 tint = onDeep,
-                modifier = Modifier.pressable(0.9f) { SongPlayer.next() }.padding(10.dp).size(24.dp),
+                modifier = Modifier.pressable(0.9f) { SongPlayer.next() }.padding(10.dp).size(24.dp)
+                    .onGloballyPositioned { com.music.spotui.ui.navigation.PlayerSheet.miniNext = it },
             )
         }
         // The wavy progress: rolls while music plays, a straight track for what is left.

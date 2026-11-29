@@ -6,6 +6,12 @@ M3spoti's changes. Everything up to Myspoti 2.4.0, which M3spoti is built on, is
 
 ## Unreleased
 
+**Player**
+- Swiping the player down turns it into the mini player: the player shrinks into the mini
+  player's card and takes its colour, the cover straightens and flies into the mini player's
+  round cover, the play button lands on its button, and the page behind comes forward from a
+  little smaller and dimmed. It follows the finger, both ways: pull the mini player up to open it.
+
 **AutoMix, from Orpheon** (for songs from extensions, downloads and your own files; Spotify songs
 are not mixed)
 - A new planner: both songs change tempo a little on the way, so the next song ends the mix at its
