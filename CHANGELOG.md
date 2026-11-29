@@ -4,7 +4,7 @@ M3spoti's changes. Everything up to Myspoti 2.4.0, which M3spoti is built on, is
 [Orpheon's changelog](https://github.com/kota-zo/Orpheon/blob/main/CHANGELOG.md) (Myspoti is now called Orpheon)
 (a copy of its detailed history: [docs/CHANGELOG-full.md](docs/CHANGELOG-full.md)).
 
-## Unreleased
+## 2.4.0-beta.4
 
 **Player**
 - Swiping the player down turns it into the mini player: the player shrinks into the mini
